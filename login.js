@@ -1,4 +1,3 @@
-
 import { initializeApp } from
   "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
 
@@ -7,16 +6,10 @@ import {
   collection,
   query,
   where,
-  getDocs
+  getDocs,
+  limit
 } from
   "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
-
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut
-} from
-  "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
 
 // FIREBASE
 const firebaseConfig = {
@@ -28,27 +21,14 @@ const firebaseConfig = {
   appId: "1:1023569488575:web:18f9e201115a1a92ccb40a"
 };
 
+// INICIALIZAÇÃO
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const auth = getAuth(app);
 
-// COLEÇÃO
+// COLEÇÃO PRINCIPAL
 const COLECAO = "LOGINS_ORGTAREFAS";
 
-// LOGIN POR NOME DE USUÁRIO
-// Exemplo: gestor -> gestor@orgtarefas-85358.firebaseapp.com
-
-function gerarEmailLogin(usuario) {
-  const login = usuario.trim().toLowerCase();
-
-  if (!/^[a-z0-9._-]+$/.test(login)) {
-    throw new Error("Nome de usuário inválido.");
-  }
-
-  return `${login}@orgtarefas-85358.firebaseapp.com`;
-}
-
-// AUTENTICAÇÃO
+// LOGIN
 async function fazerLogin(usuario, senha) {
 
   const btnLogin = document.getElementById("btnLogin");
@@ -62,98 +42,104 @@ async function fazerLogin(usuario, senha) {
     }
 
     btnLogin.disabled = true;
-    btnText.textContent = "Autenticando...";
+    btnText.textContent = "Verificando...";
     spinner.classList.remove("hidden");
 
-    // 1. GERAR E-MAIL INTERNO
-    const email = gerarEmailLogin(usuario);
+    console.log("Consultando Firestore:", usuario);
 
-    // 2. AUTENTICAR NO FIREBASE AUTH
-    const credencial = await signInWithEmailAndPassword(
-      auth,
-      email,
-      senha
-    );
-
-    const uid = credencial.user.uid;
-
-    // 3. BUSCAR PERFIL NO FIRESTORE
     const usuariosRef = collection(db, COLECAO);
 
-    const consulta = query(
+    // 1. BUSCAR PELO CAMPO LOGIN
+    let consulta = query(
       usuariosRef,
-      where("uid", "==", uid)
+      where("login", "==", usuario),
+      limit(2)
     );
 
-    const resultado = await getDocs(consulta);
+    let resultado = await getDocs(consulta);
 
+    // 2. TENTAR PELO CAMPO USUARIO
     if (resultado.empty) {
-      await signOut(auth);
-      throw new Error("Perfil não encontrado no Firestore.");
+
+      consulta = query(
+        usuariosRef,
+        where("usuario", "==", usuario),
+        limit(2)
+      );
+
+      resultado = await getDocs(consulta);
     }
 
+    if (resultado.empty) {
+      throw new Error("Usuário não encontrado.");
+    }
+
+    if (resultado.size > 1) {
+      throw new Error("Foram encontrados usuários duplicados. Contate o administrador.");
+    }
+
+    // 3. OBTER DOCUMENTO
     const usuarioDoc = resultado.docs[0];
     const dados = usuarioDoc.data();
 
-    // 4. VERIFICAR STATUS
+    console.log("Usuário encontrado:", usuarioDoc.id);
+
+    // 4. VALIDAR SENHA
     if (
-      dados.status &&
-      dados.status.toLowerCase() !== "ativo"
+      typeof dados.senha !== "string" ||
+      dados.senha !== senha
     ) {
-      await signOut(auth);
+      throw new Error("Usuário ou senha incorretos.");
+    }
+
+    // 5. VALIDAR STATUS
+    const status = String(dados.status ?? "ativo").toLowerCase();
+
+    if (status !== "ativo") {
       throw new Error("Usuário inativo. Contate o administrador.");
     }
 
-    // 5. SALVAR SESSÃO LOCAL
+    // 6. MONTAR SESSÃO
     const usuarioLogado = {
       id: usuarioDoc.id,
-      uid: uid,
-      usuario: dados.login || usuario,
+      uid: usuarioDoc.id,
+      usuario: dados.login || dados.usuario || usuario,
       nome: dados.displayName || dados.nome || usuario,
       perfil: dados.perfil || dados.nivel || "usuario",
       email: dados.email || "",
-      status: dados.status || "ativo",
+      status: status,
       isOnline: true,
       dataLogin: new Date().toISOString(),
       colecao: COLECAO
     };
 
+    // 7. SALVAR SESSÃO
     localStorage.setItem(
       "usuarioLogado",
       JSON.stringify(usuarioLogado)
     );
 
-    const rememberMe =
-      document.getElementById("rememberMe").checked;
+    // 8. LEMBRAR USUÁRIO
+    const rememberMe = document.getElementById("rememberMe");
 
-    if (rememberMe) {
+    if (rememberMe.checked) {
       localStorage.setItem("savedUser", usuario);
     } else {
       localStorage.removeItem("savedUser");
     }
 
-    // 6. REDIRECIONAR
+    console.log("Login realizado:", usuarioLogado);
+
+    // 9. REDIRECIONAR
     btnText.textContent = "Redirecionando...";
 
-    setTimeout(() => {
-      window.location.href = "index.html";
-    }, 500);
+    window.location.href = "index.html";
 
   } catch (error) {
 
     console.error("Erro no login:", error);
 
-    let mensagem = error.message;
-
-    if (error.code === "auth/invalid-credential") {
-      mensagem = "Usuário ou senha incorretos.";
-    }
-
-    if (error.code === "auth/too-many-requests") {
-      mensagem = "Muitas tentativas. Tente novamente mais tarde.";
-    }
-
-    alert("Erro: " + mensagem);
+    alert("Erro: " + error.message);
 
     btnLogin.disabled = false;
     btnText.textContent = "Entrar no Sistema";
@@ -161,32 +147,44 @@ async function fazerLogin(usuario, senha) {
   }
 }
 
-// FORMULÁRIO
+// CONFIGURAÇÃO DO FORMULÁRIO
 document.addEventListener("DOMContentLoaded", () => {
 
   const form = document.getElementById("loginForm");
   const usuarioInput = document.getElementById("loginUsuario");
   const senhaInput = document.getElementById("loginPassword");
+  const rememberMe = document.getElementById("rememberMe");
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
+  if (!form || !usuarioInput || !senhaInput || !rememberMe) {
+    console.error("Elementos do formulário não encontrados.");
+    return;
+  }
+
+  form.addEventListener("submit", (event) => {
+
+    event.preventDefault();
 
     fazerLogin(
       usuarioInput.value.trim(),
       senhaInput.value
     );
+
   });
 
-  // LEMBRAR USUÁRIO
+  // RECUPERAR USUÁRIO LEMBRADO
   const savedUser = localStorage.getItem("savedUser");
 
   if (savedUser) {
     usuarioInput.value = savedUser;
-    document.getElementById("rememberMe").checked = true;
+    rememberMe.checked = true;
     senhaInput.focus();
   } else {
     usuarioInput.focus();
   }
 
-  console.log("Workyz conectado ao Firebase:", app.options.projectId);
+  console.log(
+    "Workyz conectado ao Firestore:",
+    app.options.projectId
+  );
+
 });
