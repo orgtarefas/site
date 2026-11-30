@@ -121,13 +121,13 @@ async function inicializarBancosFirebase() {
         // Banco 2: LOGINS
         //console.log('🔄 Configurando banco de LOGINS...');
         
-        const firebaseConfigLogins = {
-            apiKey: "AIzaSyCJpyAouZtwoWC0QDmTtpJxn0_j_w8DlvU",
-            authDomain: "logins-c3407.firebaseapp.com",
-            projectId: "logins-c3407",
-            storageBucket: "logins-c3407.firebasestorage.app",
-            messagingSenderId: "809861558230",
-            appId: "1:809861558230:web:e6e41bf1db9b3cfd887e77"
+        const firebaseConfig = {
+            apiKey: "AIzaSyAs0Ke4IBfBWDrfH0AXaOhCEjtfpPtR_Vg",
+            authDomain: "orgtarefas-85358.firebaseapp.com",
+            projectId: "orgtarefas-85358",
+            storageBucket: "orgtarefas-85358.firebasestorage.app",
+            messagingSenderId: "1023569488575",
+            appId: "1:102356948857:web:18f9e201115a1a92ccb40a"
         };
         
         try {
