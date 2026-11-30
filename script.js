@@ -93,62 +93,33 @@ async function carregarProgramas() {
     }
 }
 
+
 async function inicializarBancosFirebase() {
     try {
-        //console.log('⚡ Inicializando bancos Firebase...');
-        
-        // Banco 1: ORGTAREFAS (já configurado no HTML, mas vamos garantir)
-        if (!window.db) {
-            //console.log('🔄 Configurando banco ORGTAREFAS...');
-            
-            const firebaseConfigOrgtarefas = {
-                apiKey: "AIzaSyAs0Ke4IBfBWDrfH0AXaOhCEjtfpPtR_Vg",
-                authDomain: "orgtarefas-85358.firebaseapp.com",
-                projectId: "orgtarefas-85358",
-                storageBucket: "orgtarefas-85358.firebasestorage.app",
-                messagingSenderId: "1023569488575",
-                appId: "1:1023569488575:web:18f9e201115a1a92ccb40a"
-            };
-            
-            // Inicializar primeiro app (default)
-            const appOrgtarefas = firebase.initializeApp(firebaseConfigOrgtarefas);
-            window.db = appOrgtarefas.firestore();
-            //console.log('✅ Banco ORGTAREFAS inicializado!');
-        } else {
-            //console.log('✅ Banco ORGTAREFAS já está configurado');
-        }
-        
-        // Banco 2: LOGINS
-        //console.log('🔄 Configurando banco de LOGINS...');
-        
         const firebaseConfig = {
             apiKey: "AIzaSyAs0Ke4IBfBWDrfH0AXaOhCEjtfpPtR_Vg",
             authDomain: "orgtarefas-85358.firebaseapp.com",
             projectId: "orgtarefas-85358",
             storageBucket: "orgtarefas-85358.firebasestorage.app",
             messagingSenderId: "1023569488575",
-            appId: "1:102356948857:web:18f9e201115a1a92ccb40a"
+            appId: "1:1023569488575:web:18f9e201115a1a92ccb40a"
         };
-        
-        try {
-            // Inicializar segundo app com nome diferente
-            const appLogins = firebase.initializeApp(firebaseConfigLogins, "LoginsApp");
-            window.dbLogins = appLogins.firestore();
-            //console.log('✅ Banco LOGINS inicializado!');
-        } catch (error) {
-            if (error.code === 'app/duplicate-app') {
-                //console.log('ℹ️ Firebase já inicializado, usando referências existentes');
-                window.dbLogins = firebase.app("LoginsApp").firestore();
-            } else {
-                throw error;
-            }
-        }
-        
-        //console.log('🎯 Ambos os bancos configurados: db (ORGTAREFAS) e dbLogins (LOGINS)');
+
+        // Inicializar ou reutilizar o Firebase principal
+        const app = firebase.apps.length
+            ? firebase.app()
+            : firebase.initializeApp(firebaseConfig);
+
+        // Um único Firestore para o Workyz
+        window.db = app.firestore();
+        window.dbLogins = window.db;
+
+        console.log("Firebase Workyz conectado:", app.options.projectId);
+
         return true;
-        
+
     } catch (error) {
-        console.error('❌ Erro ao configurar bancos:', error);
+        console.error("Erro ao conectar Firebase:", error);
         return false;
     }
 }
@@ -674,7 +645,7 @@ async function carregarUsuarios() {
             //console.log('📊 Buscando usuários no banco LOGINS...');
             
             // Acessar o documento LOGINS_ORGTAREFAS no banco LOGINS
-            const docRef = window.dbLogins.collection('logins').doc('LOGINS_ORGTAREFAS');
+            const docRef = window.db.collection('LOGINS_ORGTAREFAS');
             const docSnap = await docRef.get();
             
             // CORREÇÃO: Usar propriedade exists, não método
