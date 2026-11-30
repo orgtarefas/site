@@ -1,315 +1,237 @@
+
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Workyz</title>
-    
-    <!-- Favicon -->
-    <link rel="icon" href="images/logo workyz.ico" type="image/x-icon">
-    <link rel="shortcut icon" href="images/logo workyz.ico" type="image/x-icon">
-    
-    <link rel="stylesheet" href="login.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+
+  <title>Workyz | Entrar</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #111827, #1e293b);
+      padding: 20px;
+      color: #fff;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      color: #1f2937;
+      border-radius: 16px;
+      padding: 38px 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .logo h1 {
+      font-size: 34px;
+      font-weight: 800;
+      color: #2563eb;
+      letter-spacing: -1px;
+    }
+
+    .logo p {
+      color: #64748b;
+      font-size: 14px;
+      margin-top: 7px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .form-group input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 0 24px;
+      font-size: 13px;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .remember input {
+      accent-color: #2563eb;
+    }
+
+    .login-button {
+      width: 100%;
+      height: 49px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .login-button:hover {
+      background: #1d4ed8;
+    }
+
+    .login-button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .button-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: girar 0.7s linear infinite;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes girar {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 12px;
+      margin-top: 26px;
+    }
+
+    @media (max-width: 480px) {
+      .login-container {
+        padding: 32px 24px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-    <div class="login-container">
-        <div class="login-card">
-            <div class="login-header">
-                <div class="logo-container">
-                    <img src="images/logo workyz.png" alt="Workyz Logo" class="logo-image">
-                </div>
-                <p>Acesso Restrito</p>
-            </div>
-            <form id="loginForm" class="login-form">
-                <div class="form-group">
-                    <label for="loginUsuario">
-                        <i class="fas fa-user"></i> Nome de Usuário
-                    </label>
-                    <input type="text" id="loginUsuario" required placeholder="Seu nome de usuário" autocomplete="username">
-                </div>
 
-                <div class="form-group">
-                    <label for="loginPassword">
-                        <i class="fas fa-lock"></i> Senha
-                    </label>
-                    <input type="password" id="loginPassword" required placeholder="Sua senha" autocomplete="current-password">
-                </div>
+  <main class="login-container">
 
-                <div class="form-options">
-                    <label class="checkbox-container">
-                        <input type="checkbox" id="rememberMe">
-                        <span class="checkmark"></span>
-                        Lembrar-me
-                    </label>
-                </div>
+    <header class="logo">
+      <h1>Workyz</h1>
+      <p>Acesse sua conta para continuar</p>
+    </header>
 
-                <button type="submit" class="btn-login" id="btnLogin">
-                    <i class="fas fa-sign-in-alt"></i>
-                    <span id="btnText">Entrar no Sistema</span>
-                    <div class="spinner hidden" id="spinner"></div>
-                </button>
+    <form id="loginForm">
 
-                <div class="login-footer">
-                    <p><i class="fas fa-shield-alt"></i> Sistema seguro - Acesso monitorado</p>
-                </div>
-            </form>
-        </div>
+      <div class="form-group">
+        <label for="loginUsuario">Usuário</label>
+        <input
+          type="text"
+          id="loginUsuario"
+          name="usuario"
+          placeholder="Digite seu usuário"
+          autocomplete="username"
+          required
+        >
+      </div>
 
-        <div class="login-background">
-            <div class="background-shapes">
-                <div class="shape shape-1"></div>
-                <div class="shape shape-2"></div>
-                <div class="shape shape-3"></div>
-            </div>
-        </div>
-    </div>
+      <div class="form-group">
+        <label for="loginPassword">Senha</label>
+        <input
+          type="password"
+          id="loginPassword"
+          name="senha"
+          placeholder="Digite sua senha"
+          autocomplete="current-password"
+          required
+        >
+      </div>
 
-    <!-- Firebase SDK v12 -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
-        import { 
-            getFirestore, 
-            doc,
-            getDoc
-        } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+      <div class="options">
+        <label class="remember" for="rememberMe">
+          <input
+            type="checkbox"
+            id="rememberMe"
+            name="rememberMe"
+          >
+          Lembrar usuário
+        </label>
+      </div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCJpyAouZtwoWC0QDmTtpJxn0_j_w8DlvU",
-            authDomain: "logins-c3407.firebaseapp.com",
-            projectId: "logins-c3407",
-            storageBucket: "logins-c3407.firebasestorage.app",
-            messagingSenderId: "809861558230",
-            appId: "1:809861558230:web:e6e41bf1db9b3cfd887e77"
-        };
+      <button
+        type="submit"
+        id="btnLogin"
+        class="login-button"
+      >
+        <span class="button-content">
+          <span id="btnText">Entrar no Sistema</span>
+          <span id="spinner" class="spinner hidden"></span>
+        </span>
+      </button>
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        
-        window.firebaseApp = {
-            db,
-            firebaseModules: {
-                doc,
-                getDoc
-            }
-        };
-    </script>
+    </form>
 
-    <!-- login.js INLINE - EXCLUSIVO PARA LOGINS_ORGTAREFAS -->
-    <script>
-        async function fazerLogin(usuario, senha) {
-            const btnLogin = document.getElementById('btnLogin');
-            const btnText = document.getElementById('btnText');
-            const spinner = document.getElementById('spinner');
-            
-            try {
-                if (!usuario || !senha) {
-                    alert('Preencha usuário e senha');
-                    return;
-                }
+    <footer class="footer">
+      Workyz &copy; 2026 — Todos os direitos reservados.
+    </footer>
 
-                btnLogin.disabled = true;
-                btnText.textContent = 'Autenticando...';
-                spinner.classList.remove('hidden');
-                
-                const { db, firebaseModules } = window.firebaseApp;
-                const { doc, getDoc } = firebaseModules;
-                
-                const docRef = doc(db, 'logins', 'LOGINS_ORGTAREFAS');
-                const docSnap = await getDoc(docRef);
-                
-                if (!docSnap.exists()) {
-                    throw new Error('Documento LOGINS_ORGTAREFAS não encontrado!');
-                }
-                
-                const dadosCompletos = docSnap.data();
-                
-                let usuarioEncontrado = null;
-                let userId = null;
-                
-                const todosCampos = Object.keys(dadosCompletos);
-                
-                for (let i = 1; i <= 50; i++) {
-                    const possiveisLogins = [
-                        `login_${i}`,
-                        `usuario_${i}`,
-                        `user_${i}_login`,
-                        `user_${i}_usuario`
-                    ];
-                    
-                    for (const campoLogin of possiveisLogins) {
-                        if (dadosCompletos[campoLogin] === usuario) {
-                            const campoSenha = encontrarCampoSenha(dadosCompletos, i);
-                            const campoNome = encontrarCampoNome(dadosCompletos, i);
-                            const campoPerfil = encontrarCampoPerfil(dadosCompletos, i);
-                            const campoStatus = encontrarCampoStatus(dadosCompletos, i);
-                            
-                            usuarioEncontrado = {
-                                login: dadosCompletos[campoLogin],
-                                senha: campoSenha ? dadosCompletos[campoSenha] : null,
-                                nome: campoNome ? dadosCompletos[campoNome] : null,
-                                perfil: campoPerfil ? dadosCompletos[campoPerfil] : null,
-                                status: campoStatus ? dadosCompletos[campoStatus] : 'ativo'
-                            };
-                            userId = `user_${i}`;
-                            break;
-                        }
-                    }
-                    if (usuarioEncontrado) break;
-                }
-                
-                if (!usuarioEncontrado) {
-                    for (const campo of todosCampos) {
-                        const valor = dadosCompletos[campo];
-                        if (valor && typeof valor === 'object') {
-                            if (valor.login === usuario || valor.usuario === usuario) {
-                                usuarioEncontrado = valor;
-                                userId = campo;
-                                break;
-                            }
-                        }
-                    }
-                }
-                
-                if (!usuarioEncontrado) {
-                    throw new Error('Usuário não encontrado');
-                }
-                
-                if (!usuarioEncontrado.senha) {
-                    throw new Error('Campo de senha não encontrado');
-                }
-                
-                if (usuarioEncontrado.senha !== senha) {
-                    throw new Error('Senha incorreta');
-                }
-                
-                const usuarioLogado = {
-                    id: userId,
-                    uid: userId,
-                    usuario: usuarioEncontrado.login || usuario,
-                    nome: usuarioEncontrado.nome || 
-                         usuarioEncontrado.displayName || 
-                         usuarioEncontrado.name || 
-                         usuario,
-                    perfil: usuarioEncontrado.perfil || 
-                           usuarioEncontrado.nivel || 
-                           usuarioEncontrado.profile || 
-                           'usuario',
-                    email: usuarioEncontrado.email || '',
-                    status: usuarioEncontrado.status || 'ativo',
-                    isOnline: usuarioEncontrado.isOnline || false,
-                    documento: 'LOGINS_ORGTAREFAS',
-                    dataLogin: new Date().toISOString()
-                };
-                
-                localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
-                
-                const rememberMe = document.getElementById('rememberMe').checked;
-                if (rememberMe) {
-                    localStorage.setItem('savedUser', usuario);
-                } else {
-                    localStorage.removeItem('savedUser');
-                }
-                
-                btnText.textContent = 'Redirecionando...';
-                
-                setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 500);
-                
-            } catch (error) {
-                console.error('Erro no login:', error);
-                alert('Erro: ' + error.message);
-                
-                btnLogin.disabled = false;
-                btnText.textContent = 'Entrar no Sistema';
-                spinner.classList.add('hidden');
-            }
-        }
+  </main>
 
-        function encontrarCampoSenha(dados, numero) {
-            const possiveis = [
-                `senha_${numero}`,
-                `password_${numero}`,
-                `user_${numero}_senha`,
-                `user_${numero}_password`
-            ];
-            return possiveis.find(campo => campo in dados);
-        }
-        
-        function encontrarCampoNome(dados, numero) {
-            const possiveis = [
-                `nome_${numero}`,
-                `name_${numero}`,
-                `displayName_${numero}`,
-                `user_${numero}_nome`,
-                `user_${numero}_name`,
-                `user_${numero}_displayName`
-            ];
-            return possiveis.find(campo => campo in dados);
-        }
-        
-        function encontrarCampoPerfil(dados, numero) {
-            const possiveis = [
-                `perfil_${numero}`,
-                `profile_${numero}`,
-                `nivel_${numero}`,
-                `role_${numero}`,
-                `user_${numero}_perfil`,
-                `user_${numero}_profile`,
-                `user_${numero}_nivel`,
-                `user_${numero}_role`
-            ];
-            return possiveis.find(campo => campo in dados);
-        }
-        
-        function encontrarCampoStatus(dados, numero) {
-            const possiveis = [
-                `status_${numero}`,
-                `ativo_${numero}`,
-                `user_${numero}_status`,
-                `user_${numero}_ativo`
-            ];
-            return possiveis.find(campo => campo in dados);
-        }
+  <!-- Inicialização e autenticação Firebase -->
+  <script type="module" src="login.js"></script>
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const form = document.getElementById('loginForm');
-            const usuarioInput = document.getElementById('loginUsuario');
-            const senhaInput = document.getElementById('loginPassword');
-            
-            if (form) {
-                form.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    const usuario = usuarioInput.value.trim();
-                    const senha = senhaInput.value;
-                    fazerLogin(usuario, senha);
-                });
-            }
-            
-            usuarioInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    senhaInput.focus();
-                }
-            });
-            
-            senhaInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    form.dispatchEvent(new Event('submit'));
-                }
-            });
-            
-            const savedUser = localStorage.getItem('savedUser');
-            if (savedUser) {
-                usuarioInput.value = savedUser;
-                document.getElementById('rememberMe').checked = true;
-                senhaInput.focus();
-            } else {
-                usuarioInput.focus();
-            }
-        });
-    </script>
 </body>
 </html>
